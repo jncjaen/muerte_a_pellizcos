@@ -1,0 +1,207 @@
+openapi: 3.0.3
+info:
+  title: Card Game API
+  version: 0.1.0
+servers:
+  - url: http://localhost:3000/api
+paths:
+  /health:
+    get:
+      summary: API health probe
+      responses:
+        '200':
+          description: Service is up
+  /version:
+    get:
+      summary: Version info
+      responses:
+        '200':
+          description: Current backend version
+  /rooms:
+    post:
+      summary: Create a room
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRoomRequest'
+      responses:
+        '201':
+          description: Room created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  roomId:
+                    type: integer
+                  token:
+                    type: string
+  /rooms/join:
+    post:
+      summary: Join an existing room
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinRoomRequest'
+      responses:
+        '200':
+          description: Joined the room
+  /rooms/{id}:
+    get:
+      summary: Public room info
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Room details and players
+        '404':
+          description: Room not found
+  /cards/prompts:
+    get:
+      summary: List active prompt cards
+      responses:
+        '200':
+          description: Array of prompts
+  /cards/fills:
+    get:
+      summary: List active fill cards
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 200
+      responses:
+        '200':
+          description: Array of fill cards
+  /test/state/room/{id}:
+    get:
+      summary: Development helper - inspect room state
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Room state snapshot
+        '404':
+          description: Room not found
+  /test/round/start:
+    post:
+      summary: Development helper - start a new round
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TestRoundStartRequest'
+      responses:
+        '200':
+          description: Round created
+  /test/submission:
+    post:
+      summary: Development helper - submit a play
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TestSubmissionRequest'
+      responses:
+        '200':
+          description: Submission stored
+  /test/judging/options:
+    post:
+      summary: Development helper - compute judging options
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TestJudgingOptionsRequest'
+      responses:
+        '200':
+          description: Options ready for judging
+  /test/judging/pick:
+    post:
+      summary: Development helper - pick a winner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TestJudgingPickRequest'
+      responses:
+        '200':
+          description: Winner stored
+components:
+  schemas:
+    CreateRoomRequest:
+      type: object
+      required: [nickname, pointsToWin, cardsPerHand, password]
+      properties:
+        nickname:
+          type: string
+        pointsToWin:
+          type: integer
+          minimum: 1
+        cardsPerHand:
+          type: integer
+          minimum: 1
+        password:
+          type: string
+    JoinRoomRequest:
+      type: object
+      required: [nickname, token, password]
+      properties:
+        nickname:
+          type: string
+        token:
+          type: string
+          pattern: '^\d{6}$'
+        password:
+          type: string
+    TestRoundStartRequest:
+      type: object
+      required: [roomId]
+      properties:
+        roomId:
+          type: integer
+    TestSubmissionRequest:
+      type: object
+      required: [roundId, nickname, fillIds]
+      properties:
+        roundId:
+          type: integer
+        nickname:
+          type: string
+        fillIds:
+          type: array
+          items:
+            type: integer
+    TestJudgingOptionsRequest:
+      type: object
+      required: [roundId]
+      properties:
+        roundId:
+          type: integer
+    TestJudgingPickRequest:
+      type: object
+      required: [roomId, roundId, submissionId]
+      properties:
+        roomId:
+          type: integer
+        roundId:
+          type: integer
+        submissionId:
+          type: integer

@@ -1,0 +1,33 @@
+INSERT INTO cards_prompt (text, blanks, is_active) VALUES
+('La diversion termino cuando _____.', 1, 1),
+('Cuando llego _____, nos conto que _____.', 2, 1),
+('No puedo creer que _____ haya ganado el premio a _____.', 2, 1),
+('Mi superpoder secreto es _____.', 1, 1),
+('En mi proximo cumpleanos, quiero _____.', 1, 1),
+('La peor cosa de _____ es _____.', 2, 1),
+('Antes de dormir, siempre pienso en _____.', 1, 1),
+('El secreto para una vida feliz es _____.', 1, 1),
+('Nunca habia visto a alguien tan _____.', 1, 1),
+('Mi mascota secreta es _____.', 1, 1);
+
+INSERT INTO cards_fill (text, category, is_active) VALUES
+('un flamenco con patines', 'random', 1),
+('la tostadora parlante del vecindario', 'tech', 1),
+('mi profe de yoga intergalactica', 'people', 1),
+('una coleccion infinita de stickers', 'objects', 1),
+('el monstruo que solo come ideas', 'creatures', 1),
+('dos minutos de silencio incomodo', 'moments', 1),
+('la receta secreta de la abuela ninja', 'stories', 1),
+('un robot que hace malabares', 'tech', 1),
+('el baile del pollo espacial', 'moments', 1),
+('una fiesta sorpresa en marte', 'stories', 1),
+('el sombrero que lee mentes', 'objects', 1),
+('una sirena con jetpack', 'creatures', 1),
+('el detective que solo resuelve misterios de comida', 'people', 1),
+('un unicornio que canta opera', 'creatures', 1),
+('la maquina del tiempo descompuesta', 'tech', 1),
+('una competencia de eructos interplanetaria', 'moments', 1),
+('el libro que escribe su propia historia', 'objects', 1),
+('una banda de rock formada por gatos', 'stories', 1),
+('el mago que convierte el agua en limonada', 'people', 1),
+('una isla flotante llena de helados', 'random', 1);

@@ -1,0 +1,77 @@
+CREATE TABLE IF NOT EXISTS rooms (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  token CHAR(6) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_by VARCHAR(64) NOT NULL,
+  points_to_win TINYINT UNSIGNED NOT NULL DEFAULT 5,
+  cards_per_hand TINYINT UNSIGNED NOT NULL DEFAULT 7,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS room_players (
+  room_id BIGINT UNSIGNED NOT NULL,
+  nickname VARCHAR(64) NOT NULL,
+  seat SMALLINT UNSIGNED NOT NULL,
+  score SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  is_host TINYINT(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (room_id, nickname),
+  UNIQUE KEY uniq_room_seat (room_id, seat),
+  CONSTRAINT fk_room_players_room
+    FOREIGN KEY (room_id) REFERENCES rooms(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS cards_prompt (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  text VARCHAR(1000) NOT NULL,
+  blanks TINYINT UNSIGNED NOT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS cards_fill (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  text VARCHAR(1000) NOT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  category VARCHAR(32) DEFAULT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS rounds (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  room_id BIGINT UNSIGNED NOT NULL,
+  round_no INT UNSIGNED NOT NULL,
+  leader_nickname VARCHAR(64) NOT NULL,
+  prompt_id BIGINT UNSIGNED NOT NULL,
+  state ENUM('waiting','submitting','judging','revealed','ended') NOT NULL DEFAULT 'waiting',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uniq_room_round (room_id, round_no),
+  CONSTRAINT fk_rounds_rooms
+    FOREIGN KEY (room_id) REFERENCES rooms(id)
+    ON DELETE CASCADE,
+  CONSTRAINT fk_rounds_prompt
+    FOREIGN KEY (prompt_id) REFERENCES cards_prompt(id)
+    ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS submissions (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  round_id BIGINT UNSIGNED NOT NULL,
+  player_nickname VARCHAR(64) NOT NULL,
+  chosen_fill_ids JSON NOT NULL,
+  submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_submissions_round
+    FOREIGN KEY (round_id) REFERENCES rounds(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS round_winner (
+  round_id BIGINT UNSIGNED PRIMARY KEY,
+  winner_nickname VARCHAR(64) NOT NULL,
+  submission_id BIGINT UNSIGNED NOT NULL,
+  CONSTRAINT fk_round_winner_round
+    FOREIGN KEY (round_id) REFERENCES rounds(id)
+    ON DELETE CASCADE,
+  CONSTRAINT fk_round_winner_submission
+    FOREIGN KEY (submission_id) REFERENCES submissions(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB;

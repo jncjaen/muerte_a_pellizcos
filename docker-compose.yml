@@ -1,0 +1,87 @@
+services:
+  db:
+    image: mariadb:11
+    container_name: cardgame_db
+    environment:
+      MARIADB_ROOT_PASSWORD: devroot
+      MARIADB_DATABASE: cardgame
+      MARIADB_USER: carduser
+      MARIADB_PASSWORD: cardpass
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: cardgame_pma
+    depends_on:
+      - db
+    environment:
+      PMA_HOST: db
+      PMA_USER: carduser
+      PMA_PASSWORD: cardpass
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: cardgame_backend
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: carduser
+      DB_PASSWORD: cardpass
+      DB_NAME: cardgame
+      CORS_ORIGIN: "http://localhost:5173,http://localhost,http://127.0.0.1"
+      DB_INIT_RETRIES: 20
+      DB_INIT_DELAY_MS: 1500
+      # Improve file watching inside container on Windows
+      CHOKIDAR_USEPOLLING: "true"
+      CHOKIDAR_INTERVAL: 300
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: cardgame_frontend
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    environment:
+      VITE_API_URL: ""
+      VITE_WS_URL: ""
+      CHOKIDAR_USEPOLLING: "true"
+      CHOKIDAR_INTERVAL: 200
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+  proxy:
+    image: nginx:1.27-alpine
+    container_name: cardgame_proxy
+    depends_on:
+      - frontend
+      - backend
+      - phpmyadmin
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+
+volumes:
+  db_data:
+

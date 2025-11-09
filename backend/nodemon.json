@@ -1,0 +1,9 @@
+{
+  "watch": ["src", "package.json"],
+  "ext": "js,json",
+  "ignore": ["node_modules"],
+  "delay": "200ms",
+  "env": {
+    "NODE_ENV": "development"
+  }
+}
