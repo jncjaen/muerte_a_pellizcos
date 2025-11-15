@@ -1,0 +1,3 @@
+# CODEOWNERS ensures designated reviewers for PRs.
+# Format: pattern @owner_or_team
+* @jncjaen
