@@ -116,6 +116,11 @@ export class RoomHub {
         const [room] = await query(`SELECT * FROM rooms WHERE id = :roomId`, { roomId });
         if (!room) return socket.emit('error', 'Room not found');
         if (room.is_active === 0) return socket.emit('error', 'Game already ended');
+        // Enforce minimum 3 players to start a round
+        const playerCount = await countPlayers(roomId);
+        if (playerCount < 3) {
+          return socket.emit('error', 'Se requieren al menos 3 jugadores para iniciar la ronda');
+        }
         // Evitar nueva ronda si última no terminó
         const last = await query(`SELECT id, state FROM rounds WHERE room_id = :roomId ORDER BY round_no DESC LIMIT 1`, { roomId });
         if (last[0] && !['revealed','ended'].includes(last[0].state)) {

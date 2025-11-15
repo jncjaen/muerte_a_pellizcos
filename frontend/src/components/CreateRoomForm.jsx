@@ -3,8 +3,8 @@ import { api } from '../api.js';
 
 export default function CreateRoomForm({ nickname, onCreated }) {
   const [form, setForm] = useState({
-    pointsToWin: 5,
-    cardsPerHand: 3,
+    pointsToWin: 1,
+    cardsPerHand: 5,
     password: ''
   });
   const [loading, setLoading] = useState(false);
@@ -37,7 +37,7 @@ export default function CreateRoomForm({ nickname, onCreated }) {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <label className="text-sm">
-        Points to win
+  Points to win (min 1)
         <input
           type="number"
           min="1"
@@ -48,10 +48,10 @@ export default function CreateRoomForm({ nickname, onCreated }) {
         />
       </label>
       <label className="text-sm">
-        Cards per hand
+  Cards per hand (min 5)
         <input
           type="number"
-          min="1"
+          min="5"
           max="10"
           value={form.cardsPerHand}
           onChange={(e) => updateField('cardsPerHand', e.target.value)}

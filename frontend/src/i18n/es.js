@@ -6,6 +6,7 @@ export const es = {
   loggedInAs: 'Conectado como',
   phase: 'Fase',
   startRound: 'Iniciar ronda',
+  needThreePlayers: 'Se requieren al menos 3 jugadores para iniciar la ronda.',
   leaveRoom: 'Salir de la sala',
   endGame: 'Terminar partida',
   submitPlay: 'Enviar jugada',

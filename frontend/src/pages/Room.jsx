@@ -149,7 +149,8 @@ export default function Room({ nickname }) {
     () => blanksRequired > 0 && selectedFillIds.length === blanksRequired,
     [blanksRequired, selectedFillIds.length]
   );
-  const canStartRound = !gameEnded && (!roundMeta || ['revealed','ended','void'].includes(roundMeta.state));
+  const playerCount = roomState?.players?.length || 0;
+  const canStartRound = !gameEnded && playerCount >= 3 && (!roundMeta || ['revealed','ended','void'].includes(roundMeta.state));
   const canSubmit = !gameEnded && roundMeta && roundMeta.state === 'submitting' && hasSelectedAll && roundMeta.leaderNickname !== nickname;
 
   const handleToggleFill = (card) => {
@@ -261,14 +262,19 @@ export default function Room({ nickname }) {
           <p className="text-xs text-red-400">Ronda anulada ({voidInfo.reason || 'tiempo'})</p>
         )}
         <div className="flex gap-3">
-          <button
-            type="button"
-            className="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold hover:bg-indigo-500 disabled:opacity-40"
-            onClick={handleStartRound}
-            disabled={!canStartRound}
-          >
-            Iniciar ronda
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold hover:bg-indigo-500 disabled:opacity-40"
+              onClick={handleStartRound}
+              disabled={!canStartRound}
+            >
+              Iniciar ronda
+            </button>
+            {playerCount < 3 && (
+              <span className="text-xs text-amber-400">{es.needThreePlayers}</span>
+            )}
+          </div>
           <button
             type="button"
             className="rounded bg-slate-700 px-4 py-2 text-sm font-semibold hover:bg-slate-600"
