@@ -39,7 +39,6 @@ export const es = {
   handLabel: 'Mano',
   handPick: (n) => `selecciona ${n} carta(s)`,
   handSelected: (n) => `${n} seleccionada${n === 1 ? '' : 's'}`,
-  refreshHand: 'Refrescar mano',
   noCards: 'Aún no hay cartas.',
   judgingPanel: 'Panel de juzgamiento',
   judgingSelect: 'Selecciona la jugada ganadora',
@@ -57,6 +56,8 @@ export const es = {
   blanks: (n) => `${n} espacio(s)`,
   waitingNextRound: 'Esperando la siguiente ronda',
   noPromptYet: 'Sin consigna todavía. Inicia una ronda para obtener una.',
+  waitingPlayers: 'Esperando a todos los jugadores. Cuando estéis todos, pulsa "Iniciar ronda".',
+  currentJudge: (n) => `Juez actual: ${n}`,
   roomLoadError: 'Error al cargar la sala',
   submissionSent: 'Jugada enviada.',
   roundVoidedReason: (r) => `Ronda anulada (${r || 'tiempo'})`,
@@ -72,5 +73,10 @@ export const es = {
     revealed: 'revelada',
     ended: 'finalizada',
     void: 'anulada'
-  }
+  },
+  viewMode: 'Modo visualización',
+  viewRoom: 'Ver sala',
+  enterTokenToView: 'Introduce un token para visualizar.',
+  viewingAsSpectator: (r) => `Visualizando sala #${r}`,
+  spectator: 'Espectador'
 };

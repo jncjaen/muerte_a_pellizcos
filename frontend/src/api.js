@@ -41,6 +41,7 @@ export const api = {
   createRoom: (payload) => apiFetch('/rooms', { method: 'POST', body: payload }),
   joinRoom: (payload) => apiFetch('/rooms/join', { method: 'POST', body: payload }),
   getRoom: (roomId) => apiFetch(`/rooms/${roomId}`),
+  getRoomByToken: (token) => apiFetch(`/rooms/token/${token}`),
   listFills: (limit = 20) => apiFetch(`/cards/fills?limit=${limit}`, { method: 'GET' }),
   listPrompts: () => apiFetch('/cards/prompts', { method: 'GET' }),
 

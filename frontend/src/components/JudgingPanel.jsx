@@ -1,4 +1,4 @@
-export default function JudgingPanel({ options = [], onPick }) {
+export default function JudgingPanel({ options = [], onPick, canPick = false }) {
   return (
     <div className="rounded-lg border border-amber-600/40 bg-amber-900/10 p-5">
       <div className="mb-3 flex items-center justify-between">
@@ -16,13 +16,17 @@ export default function JudgingPanel({ options = [], onPick }) {
                 <li key={`${option.submissionId}-${idx}`}>{String(text)}</li>
               ))}
             </ul>
-            <button
-              type="button"
-              onClick={() => onPick?.({ submissionId: option.submissionId })}
-              className="rounded bg-amber-500/80 px-3 py-1 text-xs font-semibold text-amber-950 disabled:opacity-50"
-            >
-              Pick as winner
-            </button>
+            {canPick ? (
+              <button
+                type="button"
+                onClick={() => onPick?.({ submissionId: option.submissionId })}
+                className="rounded bg-amber-500/80 px-3 py-1 text-xs font-semibold text-amber-950 disabled:opacity-50"
+              >
+                Pick as winner
+              </button>
+            ) : (
+              <p className="text-xs text-amber-200/60 italic">Esperando decisión del juez...</p>
+            )}
           </div>
         ))}
         {options.length === 0 && (

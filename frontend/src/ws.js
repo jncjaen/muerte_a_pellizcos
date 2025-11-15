@@ -2,7 +2,7 @@ import { io } from 'socket.io-client';
 
 const WS_BASE = import.meta.env.VITE_WS_URL || window.location.origin;
 
-export function createSocket({ nickname, roomId }) {
+export function createSocket({ nickname, roomId, spectator = false }) {
   let attempt = 0;
   const socket = io(WS_BASE, {
     autoConnect: false,
@@ -20,7 +20,7 @@ export function createSocket({ nickname, roomId }) {
 
   socket.on('connect', () => {
     attempt = 0;
-    socket.emit('identity', { nickname });
+    socket.emit('identity', { nickname, spectator });
     socket.emit('room:join', { roomId: Number(roomId) });
   });
 

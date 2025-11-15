@@ -21,6 +21,8 @@ import { es } from '../i18n/es.js';
 import { useNavigate } from 'react-router-dom';
 import NicknameForm from '../components/NicknameForm.jsx';
 import CreateRoomForm from '../components/CreateRoomForm.jsx';
+import ViewRoomQuick from './ViewRoomQuick.jsx';
+import { t } from '../i18n/index.js';
 import JoinRoomForm from '../components/JoinRoomForm.jsx';
 
 export default function Lobby({ nickname, onNicknameChange }) {
@@ -58,7 +60,7 @@ export default function Lobby({ nickname, onNicknameChange }) {
     <main className="mx-auto flex max-w-4xl flex-col gap-6 p-6">
       <header className="rounded-lg border border-slate-800 bg-slate-900/60 p-6 shadow-lg">
         <h1 className="text-3xl font-bold">Hasta Donde Puedas</h1>
-        <p className="text-slate-400">Set your nickname and jump into a room.</p>
+  <p className="text-slate-400">{t('tagline')}</p>
         <NicknameForm nickname={nickname} onSubmit={onNicknameChange} />
       </header>
 
@@ -78,6 +80,10 @@ export default function Lobby({ nickname, onNicknameChange }) {
           ) : (
             <p className="text-sm text-slate-400">{es.enterNicknameFirst}</p>
           )}
+          <div className="mt-4 border-t border-slate-800 pt-4">
+            <h3 className="text-sm font-semibold mb-2">{t('viewMode')}</h3>
+            <ViewRoomQuick />
+          </div>
         </div>
       </section>
 

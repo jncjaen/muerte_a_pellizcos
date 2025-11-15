@@ -1,18 +1,10 @@
-export default function Hand({ cards = [], selectedIds = [], blanksRequired = 0, onToggle, onRefresh, disabled = false }) {
+export default function Hand({ cards = [], selectedIds = [], blanksRequired = 0, onToggle, disabled = false }) {
   return (
     <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-5">
       <div className="mb-3 flex items-center justify-between text-sm text-slate-400">
         <span>
           Hand &middot; pick {blanksRequired || '?'} card(s) &middot; {selectedIds.length} selected
         </span>
-        <button
-          type="button"
-          onClick={onRefresh}
-          disabled={disabled}
-          className="text-xs uppercase tracking-wide text-indigo-400 hover:text-indigo-300 disabled:opacity-40"
-        >
-          Refresh hand
-        </button>
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         {cards.map((card) => {

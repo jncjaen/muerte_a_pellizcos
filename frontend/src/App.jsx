@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import Lobby from './pages/Lobby.jsx';
 import Room from './pages/Room.jsx';
+import ViewRoom from './pages/ViewRoom.jsx';
 
 const STORAGE_KEY = 'cardgame:nickname';
 const LAST_ROOM_KEY = 'cardgame:lastRoomId';
@@ -43,6 +44,10 @@ export default function App() {
         <Route
           path="/room/:roomId"
           element={nickname ? <Room nickname={nickname} /> : <Navigate to="/" replace />}
+        />
+        <Route
+          path="/view/:roomId"
+          element={<ViewRoom />}
         />
       </Routes>
     </div>

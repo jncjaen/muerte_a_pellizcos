@@ -4,7 +4,6 @@ import { api } from '../api.js';
 import { createSocket, attachGameListeners } from '../ws.js';
 import PromptBoard from '../components/PromptBoard.jsx';
 import Hand from '../components/Hand.jsx';
-import JudgingPanel from '../components/JudgingPanel.jsx';
 import PlayersBoard from '../components/PlayersBoard.jsx';
 import { es } from '../i18n/es.js';
 
@@ -292,16 +291,27 @@ export default function Room({ nickname }) {
 
       <section className="grid gap-6 md:grid-cols-[2fr_1fr]">
         <div className="flex flex-col gap-6">
-          <PromptBoard prompt={currentRound?.prompt} />
-
-          <Hand
-            cards={hand}
-            selectedIds={selectedFillIds}
-            blanksRequired={blanksRequired}
-            onToggle={handleToggleFill}
-            onRefresh={() => socket?.emit('hand:request', { roomId: Number(roomId) })}
-            disabled={roundMeta?.leaderNickname === nickname || roundMeta?.state !== 'submitting' || gameEnded}
+          <PromptBoard
+            prompt={currentRound?.prompt}
+            leaderNickname={roundMeta?.leaderNickname}
+            roundState={roundMeta?.state}
+            judgingOptions={judgingOptions}
+            canPick={roundMeta?.leaderNickname === nickname && roundMeta?.state === 'judging'}
+            onPick={handlePickWinner}
+            mySubmission={mySubmission}
+            currentRoundId={currentRound?.roundId}
+            winnerReveal={winnerReveal}
           />
+
+          {currentRound?.prompt && (
+            <Hand
+              cards={hand}
+              selectedIds={selectedFillIds}
+              blanksRequired={blanksRequired}
+              onToggle={handleToggleFill}
+              disabled={roundMeta?.leaderNickname === nickname || roundMeta?.state !== 'submitting' || gameEnded}
+            />
+          )}
 
           <div className="flex justify-end">
             <button
@@ -314,29 +324,6 @@ export default function Room({ nickname }) {
             </button>
           </div>
 
-          {judgingOptions.length > 0 && (
-            <JudgingPanel
-              options={judgingOptions}
-              onPick={handlePickWinner}
-            />
-          )}
-
-          {mySubmission && mySubmission.roundId === currentRound?.roundId && (
-            <div className="rounded border border-emerald-600/40 bg-emerald-900/10 p-3 text-sm text-emerald-200">
-              <p className="font-semibold mb-2">Tu jugada:</p>
-              <ul className="list-disc pl-5">
-                {mySubmission.texts.map((t,i)=>(<li key={i}>{t}</li>))}
-              </ul>
-            </div>
-          )}
-          {winnerReveal && winnerReveal.roundId === currentRound?.roundId && (
-            <div className="rounded border border-amber-600/40 bg-amber-900/10 p-3 text-sm text-amber-200">
-              <p className="font-semibold mb-2">Ganador de la ronda: {winnerReveal.winnerNickname}</p>
-              <ul className="list-disc pl-5">
-                {winnerReveal.texts.map((t,i)=>(<li key={i}>{t}</li>))}
-              </ul>
-            </div>
-          )}
           {roundMeta?.state === 'revealed' && !gameEnded && (
             <div className="flex justify-end">
               <button
