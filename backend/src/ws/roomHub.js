@@ -29,33 +29,35 @@ export class RoomHub {
   }
 
   registerSocket(socket) {
-    socket.on('identity', ({ nickname }) => {
+    socket.on('identity', ({ nickname, spectator = false }) => {
       socket.data.nickname = nickname;
-      socket.emit('identity:ack', { ok: true, nickname });
+      socket.data.spectator = !!spectator;
+      socket.emit('identity:ack', { ok: true, nickname, spectator: socket.data.spectator });
     });
 
     socket.on('room:join', async ({ roomId }) => {
       if (!socket.data.nickname) return socket.emit('error', 'Missing identity');
       socket.join(`room:${roomId}`);
-  const state = await this._composeRoomState(roomId);
-  // Emit full room state to everyone (new join or rejoin)
-  this.io.to(`room:${roomId}`).emit('room:state', state);
-
-  // Always send private hand to the joining socket
-  const hand = await getHand(roomId, socket.data.nickname);
-  socket.emit('hand:state', { cards: hand });
-      // If there is an active round in judging, send options to leader rejoining
+      const state = await this._composeRoomState(roomId);
+      // Broadcast updated state
+      this.io.to(`room:${roomId}`).emit('room:state', state);
+      // Send private hand only if player
+      if (!socket.data.spectator) {
+        const hand = await getHand(roomId, socket.data.nickname);
+        socket.emit('hand:state', { cards: hand });
+      }
+      // If there is an active round in judging, send options to any joining participant (players & spectators)
       const activeRound = await query(`SELECT id FROM rounds WHERE room_id = :roomId AND state = 'judging' ORDER BY round_no DESC LIMIT 1`, { roomId });
       if (activeRound[0]) {
         const roundRow = await getRoundById(activeRound[0].id);
-        if (roundRow && roundRow.leader_nickname === socket.data.nickname) {
+        if (roundRow) {
           const options = await computeOptionsForJudging(roundRow.id);
           socket.emit('judging:options', { roomId, roundId: roundRow.id, options });
         }
       }
       // Rehydrate player's submission if already submitted in current submitting or judging/revealed round
       const currentRoundRow = await query(`SELECT id, state FROM rounds WHERE room_id = :roomId ORDER BY round_no DESC LIMIT 1`, { roomId });
-      if (currentRoundRow[0]) {
+    if (currentRoundRow[0] && !socket.data.spectator) {
         const rid = currentRoundRow[0].id;
         const submissionRows = await query(`SELECT id, chosen_fill_ids FROM submissions WHERE round_id = :rid AND player_nickname = :nick`, { rid, nick: socket.data.nickname });
         if (submissionRows[0]) {
@@ -147,11 +149,8 @@ export class RoomHub {
             } else {
               await progressToJudging(round.roundId);
               const options = await computeOptionsForJudging(round.roundId);
-              [...this.io.sockets.sockets.values()].forEach(s => {
-                if (s.data.nickname === r.leader_nickname) {
-                  s.emit('judging:options', { roomId, roundId: round.roundId, options });
-                }
-              });
+              // Emitir opciones a todos los participantes de la sala (jugadores y espectadores)
+              this.io.to(`room:${roomId}`).emit('judging:options', { roomId, roundId: round.roundId, options });
               this._emitRoundState(roomId, round.roundId);
               // Deadline de juicio
               const judgeDeadline = Date.now() + config.judgingTimeoutMs;
@@ -188,6 +187,7 @@ export class RoomHub {
         if (round.state !== 'submitting') {
           return socket.emit('error', 'Round not accepting submissions');
         }
+        if (socket.data.spectator) return socket.emit('error', 'Spectator cannot submit');
         const submissionId = await submitPlay({
           roundId,
           playerNickname: socket.data.nickname,
@@ -215,11 +215,7 @@ export class RoomHub {
           if (subs.length >= expected && expected > 0) {
             await progressToJudging(roundId);
             const options = await computeOptionsForJudging(roundId);
-            [...this.io.sockets.sockets.values()].forEach(s => {
-              if (s.data.nickname === roundAfter.leader_nickname) {
-                s.emit('judging:options', { roomId, roundId, options });
-              }
-            });
+            this.io.to(`room:${roomId}`).emit('judging:options', { roomId, roundId, options });
             this._emitRoundState(roomId, roundId);
             // Cancelar timer de envío y programar timer de juicio
             const st = this._submissionTimers.get(roundId);
@@ -253,7 +249,8 @@ export class RoomHub {
         }
         await progressToJudging(roundId);
         const options = await computeOptionsForJudging(roundId);
-        socket.emit('judging:options', { roomId, roundId, options });
+        // Todos los jugadores y espectadores reciben opciones de juicio
+        this.io.to(`room:${roomId}`).emit('judging:options', { roomId, roundId, options });
         this._emitRoundState(roomId, roundId);
          await updateRoomActivity(roomId);
       } catch (e) {
@@ -263,6 +260,10 @@ export class RoomHub {
 
     socket.on('judging:pick', async ({ roomId, roundId, submissionId }) => {
       try {
+        if (socket.data.spectator) return socket.emit('error', 'Spectator cannot judge');
+        const round = await getRoundById(roundId);
+        if (!round) return socket.emit('error', 'Round not found');
+        if (round.leader_nickname !== socket.data.nickname) return socket.emit('error', 'Only leader can judge');
         const result = await pickWinner({ roomId, roundId, winnerNickname: null, submissionId });
         const conclude = await concludeRound({ roomId, roundId });
         const options = await computeOptionsForJudging(roundId);
