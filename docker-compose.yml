@@ -35,18 +35,22 @@ services:
     volumes:
       - ./backend:/app
     environment:
-      PORT: 3000
-      DB_HOST: db
-      DB_PORT: "3306"
-      DB_USER: carduser
-      DB_PASSWORD: cardpass
-      DB_NAME: cardgame
-      CORS_ORIGIN: "http://localhost:5173,http://localhost,http://127.0.0.1"
-      DB_INIT_RETRIES: 20
-      DB_INIT_DELAY_MS: 1500
-      # Improve file watching inside container on Windows
-      CHOKIDAR_USEPOLLING: "true"
-      CHOKIDAR_INTERVAL: 300
+      PORT: ${BACKEND_PORT}
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      DB_POOL: ${DB_POOL}
+      CORS_ORIGIN: "${CORS_BASES},http://${DOMAIN},https://${DOMAIN}"
+      CORS_EXTRA: "${CORS_EXTRA}${CORS_EXTRA:+,}${DOMAIN}"
+      SUBMISSION_TIMEOUT_MS: ${SUBMISSION_TIMEOUT_MS}
+      JUDGING_TIMEOUT_MS: ${JUDGING_TIMEOUT_MS}
+      AUTO_ROUND_DELAY_MS: ${AUTO_ROUND_DELAY_MS}
+      DB_INIT_RETRIES: ${DB_INIT_RETRIES}
+      DB_INIT_DELAY_MS: ${DB_INIT_DELAY_MS}
+      CHOKIDAR_USEPOLLING: ${CHOKIDAR_USEPOLLING}
+      CHOKIDAR_INTERVAL: ${CHOKIDAR_INTERVAL}
     ports:
       - "3000:3000"
     depends_on:
@@ -61,12 +65,14 @@ services:
     volumes:
       - ./frontend:/app
     environment:
-      VITE_API_URL: ""
-      VITE_WS_URL: ""
-      CHOKIDAR_USEPOLLING: "true"
-      CHOKIDAR_INTERVAL: 200
+      VITE_API_URL: ${VITE_API_URL}
+      VITE_WS_URL: ${VITE_WS_URL}
+      DOMAIN: ${DOMAIN}
+      FRONTEND_PORT: ${FRONTEND_PORT}
+      CHOKIDAR_USEPOLLING: ${CHOKIDAR_USEPOLLING}
+      CHOKIDAR_INTERVAL: ${CHOKIDAR_INTERVAL}
     ports:
-      - "5173:5173"
+      - "${FRONTEND_PORT}:5173"
     depends_on:
       - backend
 
