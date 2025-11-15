@@ -3,7 +3,7 @@ import { api } from '../api.js';
 
 export default function CreateRoomForm({ nickname, onCreated }) {
   const [form, setForm] = useState({
-    pointsToWin: 1,
+    pointsToWin: 3,
     cardsPerHand: 5,
     password: ''
   });
