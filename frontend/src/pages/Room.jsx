@@ -20,6 +20,7 @@ export default function Room({ nickname }) {
   const [socket, setSocket] = useState(null);
   const [roundMeta, setRoundMeta] = useState(null); // {roundId, roundNo, leaderNickname, prompt, state, submissionsCount}
   const [gameEnded, setGameEnded] = useState(false);
+  const [finalWinner, setFinalWinner] = useState(null);
   const [mySubmission, setMySubmission] = useState(null); // { roundId, submissionId, texts }
   const [winnerReveal, setWinnerReveal] = useState(null); // { roundId, submissionId, winnerNickname, texts }
   const [deadline, setDeadline] = useState(null); // { roundId, phase, deadline }
@@ -87,6 +88,7 @@ export default function Room({ nickname }) {
         loadRoom();
       },
       onGameEnd: ({ winner }) => {
+        setFinalWinner(winner || null);
         setStatusMessage(`Game finished! Winner: ${winner}`);
         setGameEnded(true);
         localStorage.removeItem('cardgame:lastRoomId');
@@ -241,11 +243,18 @@ export default function Room({ nickname }) {
 
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-6 p-6">
-      <header className="flex flex-col gap-2 rounded-lg border border-slate-800 bg-slate-900/60 p-4">
+      <header className="flex flex-col gap-3 rounded-lg border border-slate-800 bg-slate-900/60 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-2xl font-semibold">Room #{roomId}</h1>
           <span className="text-sm text-slate-400">Conectado como {nickname}</span>
         </div>
+        {finalWinner && gameEnded && (
+          <div className="rounded-lg bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 p-4 text-center">
+            <p className="text-xl font-extrabold tracking-wide text-black drop-shadow">
+              {es.finalWinner}: {finalWinner}
+            </p>
+          </div>
+        )}
         {roundMeta && (
           <div className="text-xs text-slate-300">Phase: <span className="font-semibold uppercase">{roundMeta.state}</span></div>
         )}
@@ -262,35 +271,50 @@ export default function Room({ nickname }) {
           <p className="text-xs text-red-400">Ronda anulada ({voidInfo.reason || 'tiempo'})</p>
         )}
         <div className="flex gap-3">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              className="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold hover:bg-indigo-500 disabled:opacity-40"
-              onClick={handleStartRound}
-              disabled={!canStartRound}
-            >
-              Iniciar ronda
-            </button>
-            {playerCount < 3 && (
-              <span className="text-xs text-amber-400">{es.needThreePlayers}</span>
-            )}
-          </div>
-          <button
-            type="button"
-            className="rounded bg-slate-700 px-4 py-2 text-sm font-semibold hover:bg-slate-600"
-            onClick={handleLeaveRoom}
-          >
-            Salir de la sala
-          </button>
-          {roomState?.players?.find(p => p.nickname === nickname && p.is_host === 1) && (
-            <button
-              type="button"
-              className="rounded bg-red-600 px-4 py-2 text-sm font-semibold hover:bg-red-500 disabled:opacity-40"
-              onClick={handleEndGame}
-              disabled={gameEnded}
-            >
-              Terminar partida
-            </button>
+          {gameEnded ? (
+            <>
+              <button
+                type="button"
+                className="rounded bg-slate-700 px-4 py-2 text-sm font-semibold hover:bg-slate-600"
+                onClick={handleLeaveRoom}
+              >
+                Salir de la sala
+              </button>
+              <span className="text-xs text-slate-400">{es.gameEndedNotice}</span>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  className="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold hover:bg-indigo-500 disabled:opacity-40"
+                  onClick={handleStartRound}
+                  disabled={!canStartRound}
+                >
+                  Iniciar ronda
+                </button>
+                {playerCount < 3 && (
+                  <span className="text-xs text-amber-400">{es.needThreePlayers}</span>
+                )}
+              </div>
+              <button
+                type="button"
+                className="rounded bg-slate-700 px-4 py-2 text-sm font-semibold hover:bg-slate-600"
+                onClick={handleLeaveRoom}
+              >
+                Salir de la sala
+              </button>
+              {roomState?.players?.find(p => p.nickname === nickname && p.is_host === 1) && (
+                <button
+                  type="button"
+                  className="rounded bg-red-600 px-4 py-2 text-sm font-semibold hover:bg-red-500 disabled:opacity-40"
+                  onClick={handleEndGame}
+                  disabled={gameEnded}
+                >
+                  Terminar partida
+                </button>
+              )}
+            </>
           )}
         </div>
       </header>
@@ -309,7 +333,7 @@ export default function Room({ nickname }) {
             winnerReveal={winnerReveal}
           />
 
-          {currentRound?.prompt && (
+          {currentRound?.prompt && !gameEnded && (
             <Hand
               cards={hand}
               selectedIds={selectedFillIds}
@@ -319,16 +343,18 @@ export default function Room({ nickname }) {
             />
           )}
 
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={handleSubmitPlay}
-              disabled={!canSubmit}
-              className="rounded bg-emerald-600 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
-            >
-              Enviar jugada
-            </button>
-          </div>
+          {!gameEnded && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={handleSubmitPlay}
+                disabled={!canSubmit}
+                className="rounded bg-emerald-600 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
+              >
+                Enviar jugada
+              </button>
+            </div>
+          )}
 
           {roundMeta?.state === 'revealed' && !gameEnded && (
             <div className="flex justify-end">
