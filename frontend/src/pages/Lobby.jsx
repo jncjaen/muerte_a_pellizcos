@@ -59,7 +59,7 @@ export default function Lobby({ nickname, onNicknameChange }) {
   return (
     <main className="mx-auto flex max-w-4xl flex-col gap-6 p-6">
       <header className="rounded-lg border border-slate-800 bg-slate-900/60 p-6 shadow-lg">
-        <h1 className="text-3xl font-bold">Hasta Donde Puedas</h1>
+  <h1 className="text-3xl font-bold">Muerte a pellizcos</h1>
   <p className="text-slate-400">{t('tagline')}</p>
         <NicknameForm nickname={nickname} onSubmit={onNicknameChange} />
       </header>

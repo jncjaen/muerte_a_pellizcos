@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import Lobby from './pages/Lobby.jsx';
 import Room from './pages/Room.jsx';
 import ViewRoom from './pages/ViewRoom.jsx';
+import Footer from './components/Footer.jsx';
 
 const STORAGE_KEY = 'cardgame:nickname';
 const LAST_ROOM_KEY = 'cardgame:lastRoomId';
@@ -35,21 +36,24 @@ export default function App() {
   }, [nickname, navigate]);
 
   return (
-    <div className="min-h-screen">
-      <Routes>
-        <Route
-          path="/"
-          element={<Lobby nickname={nickname} onNicknameChange={setNickname} />}
-        />
-        <Route
-          path="/room/:roomId"
-          element={nickname ? <Room nickname={nickname} /> : <Navigate to="/" replace />}
-        />
-        <Route
-          path="/view/:roomId"
-          element={<ViewRoom />}
-        />
-      </Routes>
+    <div className="min-h-screen flex flex-col">
+      <div className="flex-1">
+        <Routes>
+          <Route
+            path="/"
+            element={<Lobby nickname={nickname} onNicknameChange={setNickname} />}
+          />
+          <Route
+            path="/room/:roomId"
+            element={nickname ? <Room nickname={nickname} /> : <Navigate to="/" replace />}
+          />
+          <Route
+            path="/view/:roomId"
+            element={<ViewRoom />}
+          />
+        </Routes>
+      </div>
+      <Footer />
     </div>
   );
 }

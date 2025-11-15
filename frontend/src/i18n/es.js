@@ -1,5 +1,5 @@
 export const es = {
-  appTitle: 'Hasta Donde Puedas',
+  appTitle: 'Muerte a pellizcos',
   createRoom: 'Crear sala',
   joinWithToken: 'Unirse con token',
   enterNicknameFirst: 'Introduce un apodo primero.',
