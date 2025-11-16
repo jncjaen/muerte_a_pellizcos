@@ -2,3 +2,6 @@
 backend/node_modules/
 frontend/node_modules/
 .env
+nginx/certs/*.crt
+nginx/certs/*.key
+TODO.md
