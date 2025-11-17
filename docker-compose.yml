@@ -67,6 +67,7 @@ services:
     environment:
       VITE_API_URL: ${VITE_API_URL}
       VITE_WS_URL: ${VITE_WS_URL}
+      VITE_FORCE_HTTPS: ${VITE_FORCE_HTTPS}
       DOMAIN: ${DOMAIN}
       FRONTEND_PORT: ${FRONTEND_PORT}
       CHOKIDAR_USEPOLLING: ${CHOKIDAR_USEPOLLING}
@@ -77,7 +78,9 @@ services:
       - backend
 
   proxy:
-    image: nginx:1.27-alpine
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
     container_name: cardgame_proxy
     depends_on:
       - frontend
@@ -85,8 +88,19 @@ services:
       - phpmyadmin
     ports:
       - "80:80"
+      - "443:443"
     volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - ./nginx/entrypoint.sh:/entrypoint.sh:ro
+      - ./nginx/certs:/etc/nginx/certs
+    environment:
+      ENABLE_HTTPS: ${ENABLE_HTTPS}
+      SSL_CERT_FILE: ${SSL_CERT_FILE}
+      SSL_KEY_FILE: ${SSL_KEY_FILE}
+      SSL_DAYS: ${SSL_DAYS}
+      SSL_SUBJECT: ${SSL_SUBJECT}
+      DOMAIN: ${DOMAIN}
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
 
 volumes:
   db_data:

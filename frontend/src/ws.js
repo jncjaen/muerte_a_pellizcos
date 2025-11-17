@@ -1,6 +1,21 @@
 import { io } from 'socket.io-client';
 
-const WS_BASE = import.meta.env.VITE_WS_URL || window.location.origin;
+const FORCE_HTTPS = import.meta.env.VITE_FORCE_HTTPS === 'true';
+
+function buildWsBase() {
+  const custom = import.meta.env.VITE_WS_URL;
+  if (custom && custom.trim()) {
+    if (FORCE_HTTPS && custom.startsWith('http://')) {
+      return 'https://' + custom.slice('http://'.length);
+    }
+    return custom;
+  }
+  const origin = window.location.origin;
+  if (!FORCE_HTTPS) return origin;
+  return origin.replace(/^http:/, 'https:');
+}
+
+const WS_BASE = buildWsBase();
 
 export function createSocket({ nickname, roomId, spectator = false }) {
   let attempt = 0;

@@ -1,4 +1,32 @@
-const API_BASE = (import.meta.env.VITE_API_URL || '/api');
+const FORCE_HTTPS = import.meta.env.VITE_FORCE_HTTPS === 'true';
+
+function buildApiBase() {
+  let base = import.meta.env.VITE_API_URL || '/api';
+  if (base.endsWith('/')) {
+    base = base.slice(0, -1);
+  }
+
+  if (!FORCE_HTTPS) {
+    return base;
+  }
+
+  if (base.startsWith('http://')) {
+    return 'https://' + base.slice('http://'.length);
+  }
+  if (base.startsWith('//')) {
+    return `https:${base}`;
+  }
+  if (base.startsWith('https://')) {
+    return base;
+  }
+  if (base.startsWith('/')) {
+    const origin = window.location.origin.replace(/^http:/, 'https:');
+    return origin + base;
+  }
+  return `https://${base}`;
+}
+
+const API_BASE = buildApiBase();
 
 async function apiFetch(path, options = {}) {
   const { headers, body, ...rest } = options;
@@ -8,7 +36,9 @@ async function apiFetch(path, options = {}) {
   };
   const payload = typeof body === 'string' || body === undefined ? body : JSON.stringify(body);
 
-  const res = await fetch(`${API_BASE}${path}`, {
+  const finalUrl = path.startsWith('http') ? path : `${API_BASE}${path}`;
+
+  const res = await fetch(finalUrl, {
     ...rest,
     headers: finalHeaders,
     body: payload
